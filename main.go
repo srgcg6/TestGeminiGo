@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"log"
@@ -44,6 +45,24 @@ func main() {
 			log.Fatal(err)
 		}
 		fmt.Println("- ", m.Name)
+	}
+
+	model := client.GenerativeModel("models/gemini-3-flash-preview")
+
+	fmt.Printf("Escribe algo para que Gugel te responda: ")
+	reader := bufio.NewReader(os.Stdin)
+	input, _ := reader.ReadString('\n')
+	resp, err := model.GenerateContent(ctx, genai.Text(input))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, cand := range resp.Candidates {
+		if cand.Content != nil {
+			for _, part := range cand.Content.Parts {
+				fmt.Println(part)
+			}
+		}
 	}
 
 }
